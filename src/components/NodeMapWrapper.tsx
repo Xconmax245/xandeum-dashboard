@@ -1,32 +1,13 @@
-/**
- * NodeMapWrapper Component
- * Wrapper to dynamically import NodeMap to avoid SSR issues with Leaflet
- */
-
 'use client';
-
 import dynamic from 'next/dynamic';
-import { PNode } from '@/lib/api';
+import { Suspense } from 'react';
 
-const NodeMap = dynamic(
-  () => import('./NodeMap').then((mod) => ({ default: mod.NodeMap })),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="h-[500px] w-full rounded-lg border flex items-center justify-center bg-muted/50">
-        <p className="text-muted-foreground">Loading map...</p>
-      </div>
-    ),
-  }
-);
+const NodeMap = dynamic(() => import('./NodeMap'), { ssr: false });
 
-interface NodeMapWrapperProps {
-  nodes: PNode[];
-  center?: [number, number];
-  zoom?: number;
+export default function NodeMapWrapper(props: any) {
+  return (
+    <Suspense fallback={<div className="h-full flex items-center justify-center text-muted">Loading map...</div>}>
+      <NodeMap {...props} />
+    </Suspense>
+  );
 }
-
-export function NodeMapWrapper(props: NodeMapWrapperProps) {
-  return <NodeMap {...props} />;
-}
-
